@@ -45,12 +45,12 @@ export function EditPanel() {
   return (
     <motion.div
       className={cn(
-        "w-full  h-full border-r overflow-y-auto",
+        "w-full  h-full border-r overflow-y-auto flex flex-col",
         "dark:bg-neutral-950 dark:border-neutral-800",
         "bg-gray-50 border-gray-100"
       )}
     >
-      <div className="p-4">
+      <div className="p-4 flex flex-col flex-1 min-h-0">
         <motion.div
           className={cn(
             "mb-4 p-4 rounded-lg border",
@@ -110,7 +110,7 @@ export function EditPanel() {
 
         <motion.div
           className={cn(
-            "rounded-lg",
+            "rounded-lg flex-1 min-h-0",
             "dark:bg-neutral-900/50 dark:border-neutral-800",
             "bg-white border-gray-100"
           )}

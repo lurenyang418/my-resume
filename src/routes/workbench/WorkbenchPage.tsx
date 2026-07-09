@@ -124,7 +124,7 @@ export default function WorkbenchPage() {
   return (
     <main
       className={cn(
-        "w-full h-dvh overflow-hidden",
+        "fixed inset-0 w-full overflow-hidden",
         "bg-white text-gray-900",
         "dark:bg-neutral-900 dark:text-neutral-200"
       )}
@@ -148,10 +148,11 @@ export default function WorkbenchPage() {
                 defaultSize={panelSizes?.[0]}
                 minSize={20}
                 className={cn(
+                  "h-full",
                   "dark:bg-neutral-900 dark:border-r dark:border-neutral-800"
                 )}
               >
-                <div className="h-full overflow-y-auto min-w-0">
+                <div className="h-full overflow-hidden min-w-0">
                   <SidePanel />
                 </div>
               </ResizablePanel>
@@ -166,10 +167,11 @@ export default function WorkbenchPage() {
                 minSize={32}
                 defaultSize={panelSizes?.[1]}
                 className={cn(
+                  "h-full",
                   "dark:bg-neutral-900 dark:border-r dark:border-neutral-800"
                 )}
               >
-                <div className="h-full min-w-0">
+                <div className="h-full overflow-hidden min-w-0">
                   <EditPanel />
                 </div>
               </ResizablePanel>
@@ -183,7 +185,7 @@ export default function WorkbenchPage() {
               collapsible={false}
               defaultSize={panelSizes?.[2]}
               minSize={48}
-              className="bg-gray-100"
+              className="h-full bg-gray-100"
             >
               <div className="h-full overflow-y-auto min-w-0">
                 <div className="min-w-0 h-full">
