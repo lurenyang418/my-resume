@@ -19,7 +19,6 @@ interface ExperienceItemProps {
 const ExperienceItem = React.forwardRef<HTMLDivElement, ExperienceItemProps>(
   ({ experience, globalSettings }, _ref) => {
     const centerSubtitle = globalSettings?.centerSubtitle;
-    const gridColumns = centerSubtitle ? 3 : 2;
 
     return (
       <motion.div
@@ -29,13 +28,13 @@ const ExperienceItem = React.forwardRef<HTMLDivElement, ExperienceItemProps>(
         <motion.div
           className="grid gap-2 items-center justify-items-start [&>*:last-child]:justify-self-end"
           style={{
-            gridTemplateColumns: gridColumns === 3
-              ? "repeat(3, 1fr)"
-              : "repeat(2, 1fr)",
+            gridTemplateColumns: centerSubtitle
+              ? "minmax(0, 1fr) 12rem 10rem"
+              : "minmax(0, 1fr) 10rem",
           }}
         >
           <div
-            className="font-bold"
+            className="min-w-0 font-bold"
             style={{
               fontSize: `${globalSettings?.subheaderSize || 16}px`,
             }}
@@ -43,11 +42,13 @@ const ExperienceItem = React.forwardRef<HTMLDivElement, ExperienceItemProps>(
             {experience.company}
           </div>
           {centerSubtitle && (
-            <motion.div className="text-subtitleFont">
+            <motion.div className="text-subtitleFont whitespace-nowrap">
               {experience.position}
             </motion.div>
           )}
-          <div className="text-subtitleFont">{experience.date}</div>
+          <div className="text-subtitleFont whitespace-nowrap">
+            {experience.date}
+          </div>
         </motion.div>
         {experience.position && !centerSubtitle && (
           <motion.div className="text-subtitleFont">
