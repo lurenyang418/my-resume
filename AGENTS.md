@@ -2,8 +2,10 @@
 
 ## Quick start
 
+Runtime: Node `^20.19.0` or `>=22.12.0`; package manager: pnpm `11.9.0`.
+
 ```bash
-pnpm install            # pnpm 10.3.0 required
+pnpm install            # pnpm 11.9.0 required
 pnpm dev                # Vite dev (frontend + API), http://localhost:5173
 pnpm build              # vite build → dist/client + dist/cv
 pnpm preview            # vite preview, http://localhost:4173
@@ -49,4 +51,5 @@ Resume data persists in the browser via two mechanisms:
 - Path alias `@/*` → `./src/*`.
 - `strict: true` in tsconfig.
 - `src/worker/` is excluded from frontend tsconfig (compiled by esbuild via wrangler).
-- No tests and no CI workflows.
+- Tests live alongside the relevant modules and run with `pnpm test`; the full local gate is `pnpm check`.
+- Deployment is validated by `.github/workflows/deploy.yml` on pushes to `main`.

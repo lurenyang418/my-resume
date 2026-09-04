@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { CalendarIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -14,9 +14,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
-import RichTextEditor from "../shared/rich-editor/RichEditor";
 import AIPolishDialog from "../shared/ai/AIPolishDialog";
 import { useAIConfigStore } from "@/store/useAIConfigStore";
+
+const RichTextEditor = lazy(() => import("../shared/rich-editor/RichEditor"));
 
 interface FieldProps {
   label?: string;
@@ -242,30 +243,32 @@ const Field = ({
       <motion.div className="block">
         {renderLabel()}
         <div className="mt-1.5">
-          <RichTextEditor
-            content={value || ""}
-            onChange={onChange}
-            placeholder={placeholder}
-            onPolish={() => {
-              const isConfigured = openaiApiKey && openaiModelId && openaiApiEndpoint;
+          <Suspense fallback={<div className="min-h-[210px]" aria-busy="true" />}>
+            <RichTextEditor
+              content={value || ""}
+              onChange={onChange}
+              placeholder={placeholder}
+              onPolish={() => {
+                const isConfigured = openaiApiKey && openaiModelId && openaiApiEndpoint;
 
-              if (!isConfigured) {
-                toast.error(
-                  <>
-                    <span>{t("previewDock.grammarCheck.configurePrompt")}</span>
-                    <Button
-                      className="p-0 h-auto text-white"
-                      onClick={() => navigate("/app/dashboard/ai")}
-                    >
-                      {t("previewDock.grammarCheck.configureButton")}
-                    </Button>
-                  </>
-                );
-                return;
-              }
-              setShowPolishDialog(true);
-            }}
-          />
+                if (!isConfigured) {
+                  toast.error(
+                    <>
+                      <span>{t("previewDock.grammarCheck.configurePrompt")}</span>
+                      <Button
+                        className="p-0 h-auto text-white"
+                        onClick={() => navigate("/app/dashboard/ai")}
+                      >
+                        {t("previewDock.grammarCheck.configureButton")}
+                      </Button>
+                    </>
+                  );
+                  return;
+                }
+                setShowPolishDialog(true);
+              }}
+            />
+          </Suspense>
         </div>
 
         <AIPolishDialog

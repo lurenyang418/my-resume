@@ -129,7 +129,7 @@ export default function WorkbenchPage() {
         "dark:bg-neutral-900 dark:text-neutral-200"
       )}
     >
-      <EditorHeader />
+      <EditorHeader key={`header-${id}`} />
       <div className="hidden md:block h-[calc(100dvh-64px)]">
         <ResizablePanelGroup
           key={panelSizes?.join("-")}
@@ -153,7 +153,7 @@ export default function WorkbenchPage() {
                 )}
               >
                 <div className="h-full overflow-hidden min-w-0">
-                  <SidePanel />
+                  <SidePanel key={`side-panel-${id}`} />
                 </div>
               </ResizablePanel>
               <DragHandle />
@@ -172,7 +172,7 @@ export default function WorkbenchPage() {
                 )}
               >
                 <div className="h-full overflow-hidden min-w-0">
-                  <EditPanel />
+                  <EditPanel key={`edit-panel-${id}`} />
                 </div>
               </ResizablePanel>
               <DragHandle />
@@ -190,6 +190,7 @@ export default function WorkbenchPage() {
               <div className="h-full overflow-y-auto min-w-0">
                 <div className="min-w-0 h-full">
                   <PreviewPanel
+                    key={`preview-panel-${id}`}
                     sidePanelCollapsed={sidePanelCollapsed}
                     editPanelCollapsed={editPanelCollapsed}
                     previewPanelCollapsed={previewPanelCollapsed}
@@ -206,6 +207,7 @@ export default function WorkbenchPage() {
       <div className="md:hidden h-[calc(100dvh-64px)]">
         <div className="h-full overflow-y-auto">
           <PreviewPanel
+            key={`mobile-preview-panel-${id}`}
             sidePanelCollapsed={true}
             editPanelCollapsed={true}
             previewPanelCollapsed={false}

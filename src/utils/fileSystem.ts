@@ -108,7 +108,7 @@ export const verifyPermission = async (
 
   const opts: FileSystemPermissionDescriptor = { mode };
 
-  if (await handle.queryPermission(opts) === "granted") {
+  if (await queryPermission(handle, mode)) {
     return true;
   }
 
@@ -117,6 +117,19 @@ export const verifyPermission = async (
   }
 
   return false;
+};
+
+export const queryPermission = async (
+  handle: FileSystemHandle,
+  mode: FileSystemPermissionMode = "readwrite"
+): Promise<boolean> => {
+  if (!handle) return false;
+  try {
+    return (await handle.queryPermission({ mode })) === "granted";
+  } catch {
+    // A handle can become stale after a browser restart or directory move.
+    return false;
+  }
 };
 
 export const writeResumeToDirectory = async (

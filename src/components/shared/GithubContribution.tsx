@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useSecretConfigStore } from "@/store/useSecretConfigStore";
+import { useLocale, useTranslations } from "@/i18n";
 
 interface ContributionDay {
   date: string;
@@ -30,9 +31,9 @@ const getColorLevel = (count: number): string => {
   return colorLevels[4];
 };
 
-const formatDate = (dateString: string): string => {
+const formatDate = (dateString: string, locale: string): string => {
   const date = new Date(dateString);
-  return date.toLocaleDateString("zh-CN", {
+  return date.toLocaleDateString(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -130,11 +131,15 @@ const GithubContributions: React.FC<GithubContributionsProps> = ({
   year = new Date().getFullYear(),
 }) => {
   const githubKey = useSecretConfigStore((state) => state.githubToken);
+  const locale = useLocale();
+  const t = useTranslations("previewDock.github");
   const [weeks, setWeeks] = useState<ContributionDay[][]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadContributions() {
       try {
         setLoading(true);
@@ -173,19 +178,31 @@ const GithubContributions: React.FC<GithubContributionsProps> = ({
           }
         });
 
+        if (cancelled) return;
         setWeeks(groupedWeeks);
         setError(null);
-      } catch (err) {
-        setError("Failed to load GitHub contributions");
+      } catch {
+        if (cancelled) return;
+        setError(t("loadError"));
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
-    if (username) {
-      loadContributions();
+    if (!username) {
+      setLoading(false);
+      setError(null);
+      setWeeks([]);
+      return () => {
+        cancelled = true;
+      };
     }
-  }, [githubKey, username, year]);
+
+    loadContributions();
+    return () => {
+      cancelled = true;
+    };
+  }, [githubKey, username, year, locale]);
 
   if (loading) {
     return <div className="animate-pulse bg-gray-200 h-32 rounded-md"></div>;
@@ -214,10 +231,18 @@ const GithubContributions: React.FC<GithubContributionsProps> = ({
         {weeks.map((week, weekIndex) => (
           <div key={weekIndex} className="flex flex-col gap-[3px]">
             {week.map((day, dayIndex) => (
-              <div
+              <button
+                type="button"
+                aria-label={
+                  day.date
+                    ? `${formatDate(day.date, locale)}: ${day.count} ${t(
+                        "contributions"
+                      )}`
+                    : t("contributions")
+                }
                 key={`${weekIndex}-${dayIndex}`}
                 className={cn(
-                  "w-[13px] h-[13px] rounded-[3px] relative group cursor-pointer",
+                  "w-[13px] h-[13px] appearance-none border-0 p-0 rounded-[3px] relative group cursor-pointer",
                   getColorLevel(day.count),
                   "transition-colors duration-200"
                 )}
@@ -229,11 +254,11 @@ const GithubContributions: React.FC<GithubContributionsProps> = ({
                     className="pointer-events-none absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap z-10"
                     style={{ transitionDuration: "150ms" }}
                   >
-                    {formatDate(day.date)}: {day.count} contributions
+                    {formatDate(day.date, locale)}: {day.count} {t("contributions")}
                     <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900"></div>
                   </div>
                 )}
-              </div>
+              </button>
             ))}
           </div>
         ))}

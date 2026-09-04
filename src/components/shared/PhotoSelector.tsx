@@ -46,6 +46,8 @@ const PhotoSelector: React.FC<Props> = ({ className }) => {
             variant="ghost"
             size="sm"
             className="h-6 px-2"
+            aria-label={t("basicPanel.actions.configurePhoto")}
+            title={t("basicPanel.actions.configurePhoto")}
             onClick={() => setShowConfig(true)}
           >
             <Settings2 className="w-3 h-3" />
@@ -54,6 +56,20 @@ const PhotoSelector: React.FC<Props> = ({ className }) => {
             variant="ghost"
             size="sm"
             className="h-6 px-2"
+            aria-label={
+              t(
+                basic.photoConfig?.visible !== false
+                  ? "basicPanel.actions.hidePhoto"
+                  : "basicPanel.actions.showPhoto"
+              )
+            }
+            title={
+              t(
+                basic.photoConfig?.visible !== false
+                  ? "basicPanel.actions.hidePhoto"
+                  : "basicPanel.actions.showPhoto"
+              )
+            }
             onClick={() => {
               updateBasicInfo({
                 ...basic,
@@ -77,7 +93,7 @@ const PhotoSelector: React.FC<Props> = ({ className }) => {
         {basic.photo && (
           <img
             src={basic.photo}
-            alt="Selected"
+            alt={t("basicPanel.actions.selectedPhoto")}
             className="w-[48px] h-[48px] object-cover rounded"
           />
         )}

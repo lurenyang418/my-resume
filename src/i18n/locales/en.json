@@ -159,7 +159,11 @@
       "sync": {
         "title": "Sync Directory",
         "description": "Choose a folder to sync and backup your resumes.",
-        "select": "Select Folder"
+        "select": "Select Folder",
+        "saving": "Saving…",
+        "permissionRequired": "Permission required",
+        "permissionDenied": "Directory permission denied. Please choose a folder again.",
+        "error": "Directory sync failed. Please try again."
       },
       "ai": {
         "title": "AI Configuration",
@@ -214,12 +218,23 @@
   },
   "previewDock": {
     "switchTemplate": "Switch Template",
+    "pageBreak": {
+      "end": "End of page {page}"
+    },
     "grammarCheck": {
       "idle": "AI Grammar Check",
       "checking": "Checking...",
+      "found": "{count} issue(s) found",
+      "resultsTitle": "Grammar Check Results",
+      "locate": "Locate",
+      "suggestions": "Suggested changes:",
       "configurePrompt": "Please configure AI Model",
       "configureButton": "Configure",
       "errorToast": "Grammar check failed, please try again"
+    },
+    "github": {
+      "contributions": "contributions",
+      "loadError": "Failed to load GitHub contributions"
     },
     "sidePanel": {
       "expand": "Expand Side Panel",
@@ -237,6 +252,9 @@
     }
   },
   "workbench": {
+    "editPanel": {
+      "renameHint": "Click the title to edit it"
+    },
     "sidePanel": {
       "layout": {
         "title": "Layout",
@@ -295,6 +313,21 @@
     "basicPanel": {
       "title": "Profile",
       "avatar": "Avatar",
+      "actions": {
+        "configurePhoto": "Configure photo",
+        "showPhoto": "Show photo",
+        "hidePhoto": "Hide photo",
+        "selectedPhoto": "Selected photo"
+      },
+      "placeholders": {
+        "fieldPrefix": "Enter "
+      },
+      "github": {
+        "accessToken": "Access token",
+        "tokenPlaceholder": "Enter GitHub access token",
+        "username": "Username",
+        "usernamePlaceholder": "Enter GitHub username"
+      },
       "basicField": "Basic",
       "customField": "Custom",
       "layout": "Align",
@@ -426,6 +459,24 @@
         "major": "Enter major",
         "date": "Enter study period"
       }
+    },
+    "customPanel": {
+      "addButton": "Add"
+    },
+    "customItem": {
+      "labels": {
+        "title": "Title",
+        "subtitle": "Subtitle",
+        "dateRange": "Date range",
+        "description": "Description"
+      },
+      "placeholders": {
+        "title": "Title",
+        "subtitle": "Subtitle",
+        "dateRange": "e.g. 2023.01 - 2024.01",
+        "description": "Enter a detailed description..."
+      },
+      "untitled": "Untitled section"
     },
     "educationItem": {
       "labels": {

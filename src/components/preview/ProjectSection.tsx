@@ -5,6 +5,7 @@ import SectionTitle from "./SectionTitle";
 import { Project, GlobalSettings } from "@/types/resume";
 import { useResumeStore } from "@/store/useResumeStore";
 import { sanitizeRichHtml } from "@/lib/sanitizeHtml";
+import { toSafeHttpUrl } from "@/lib/utils";
 
 interface ProjectItemProps {
   project: Project;
@@ -14,6 +15,7 @@ interface ProjectItemProps {
 const ProjectItem = React.forwardRef<HTMLDivElement, ProjectItemProps>(
   ({ project, globalSettings }, _ref) => {
     const centerSubtitle = globalSettings?.centerSubtitle;
+    const projectUrl = project.link ? toSafeHttpUrl(project.link) : null;
 
     return (
       <motion.div
@@ -35,13 +37,9 @@ const ProjectItem = React.forwardRef<HTMLDivElement, ProjectItemProps>(
             </h3>
           </div>
 
-          {project.link && !centerSubtitle && (
+          {projectUrl && !centerSubtitle && (
             <a
-              href={
-                project.link.startsWith("http")
-                  ? project.link
-                  : `https://${project.link}`
-              }
+              href={projectUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="underline"
@@ -50,9 +48,7 @@ const ProjectItem = React.forwardRef<HTMLDivElement, ProjectItemProps>(
               {(() => {
                 try {
                   const url = new URL(
-                    project.link.startsWith("http")
-                      ? project.link
-                      : `https://${project.link}`
+                      projectUrl
                   );
                   return url.hostname.replace(/^www\./, "");
                 } catch (e) {
@@ -76,13 +72,9 @@ const ProjectItem = React.forwardRef<HTMLDivElement, ProjectItemProps>(
             {project.role}
           </motion.div>
         )}
-        {project.link && centerSubtitle && (
+        {projectUrl && centerSubtitle && (
           <a
-            href={
-              project.link.startsWith("http")
-                ? project.link
-                : `https://${project.link}`
-            }
+            href={projectUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="underline"

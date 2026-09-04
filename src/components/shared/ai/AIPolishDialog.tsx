@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslations } from "@/i18n";
+import { useLocale, useTranslations } from "@/i18n";
 
 import {
   Dialog,
@@ -30,6 +30,7 @@ export default function AIPolishDialog({
   onApply
 }: AIPolishDialogProps) {
   const t = useTranslations("aiPolishDialog");
+  const locale = useLocale();
   const [isPolishing, setIsPolishing] = useState(false);
   const [polishedContent, setPolishedContent] = useState("");
   const {
@@ -65,6 +66,7 @@ export default function AIPolishDialog({
           apiKey: openaiApiKey,
           apiEndpoint: openaiApiEndpoint,
           model: openaiModelId,
+          locale,
         }),
         signal: abortControllerRef.current.signal
       });

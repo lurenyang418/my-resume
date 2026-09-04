@@ -2,6 +2,8 @@
 
 import { describe, expect, it } from "vitest";
 import { sanitizeRichHtml } from "./sanitizeHtml";
+import { isResumeData } from "./resumeData";
+import { initialResumeState } from "@/config/initialResumeData";
 
 describe("sanitizeRichHtml", () => {
   it("removes executable markup and event handlers", () => {
@@ -20,5 +22,49 @@ describe("sanitizeRichHtml", () => {
     expect(result).toBe(
       '<ul class="custom-list"><li><strong>TypeScript</strong></li></ul>'
     );
+  });
+
+  it("rejects malformed nested resume fields", () => {
+    const resume = {
+      ...structuredClone(initialResumeState),
+      id: "resume-1",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    expect(isResumeData(resume)).toBe(true);
+    expect(
+      isResumeData({
+        ...resume,
+        education: [{ ...resume.education[0], description: 123 }],
+      })
+    ).toBe(false);
+  });
+
+  it("rejects invalid resume metadata and settings", () => {
+    const resume = {
+      ...structuredClone(initialResumeState),
+      id: "resume-1",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    expect(isResumeData({ ...resume, id: "" })).toBe(false);
+    expect(isResumeData({ ...resume, createdAt: "not-a-date" })).toBe(false);
+    expect(
+      isResumeData({
+        ...resume,
+        basic: {
+          ...resume.basic,
+          photoConfig: { ...resume.basic.photoConfig, aspectRatio: "square" },
+        },
+      })
+    ).toBe(false);
+    expect(
+      isResumeData({
+        ...resume,
+        globalSettings: { ...resume.globalSettings, lineHeight: 10 },
+      })
+    ).toBe(false);
   });
 });

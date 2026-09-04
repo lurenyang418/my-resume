@@ -6,9 +6,11 @@ import { PlusCircle } from "lucide-react";
 import CustomItem from "./CustomItem";
 import { useResumeStore } from "@/store/useResumeStore";
 import { CustomItem as CustomItemType } from "@/types/resume";
+import { useTranslations } from "@/i18n";
 
 const CustomPanel = memo(({ sectionId }: { sectionId: string }) => {
   const { addCustomItem, updateCustomData, activeResume } = useResumeStore();
+  const t = useTranslations("workbench.customPanel");
   const { customData } = activeResume || {};
   const items = customData?.[sectionId] || [];
   const handleCreateItem = () => {
@@ -36,7 +38,7 @@ const CustomPanel = memo(({ sectionId }: { sectionId: string }) => {
 
         <Button onClick={handleCreateItem} className={cn("w-full")}>
           <PlusCircle className="w-4 h-4 mr-2" />
-          添加
+          {t("addButton")}
         </Button>
       </Reorder.Group>
     </div>

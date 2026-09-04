@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { useGrammarCheck } from "@/hooks/useGrammarCheck";
 import { useAIConfigStore } from "@/store/useAIConfigStore";
 import { useResumeStore } from "@/store/useResumeStore";
+import { useLocale } from "@/i18n";
 
 interface PreviewDockProps {
   sidePanelCollapsed: boolean;
@@ -42,6 +43,8 @@ const PreviewDock = ({
   const navigate = useNavigate();
   const t = useTranslations("previewDock");
   const { checkGrammar, isChecking } = useGrammarCheck();
+  const { duplicateResume, activeResumeId } = useResumeStore();
+  const locale = useLocale();
   const {
     openaiApiKey,
     openaiModelId,
@@ -69,7 +72,11 @@ const PreviewDock = ({
 
     try {
       const text = resumeContentRef.current.innerText;
-      await checkGrammar(text);
+      if (!activeResumeId) return;
+      const succeeded = await checkGrammar(text, activeResumeId, locale);
+      if (!succeeded) {
+        toast.error(t("grammarCheck.errorToast"));
+      }
     } catch (error) {
       toast.error(t("grammarCheck.errorToast"));
     }
@@ -78,10 +85,10 @@ const PreviewDock = ({
     openaiApiKey,
     openaiModelId,
     openaiApiEndpoint,
+    activeResumeId,
+    locale,
     t,
   ]);
-
-  const { duplicateResume, activeResumeId } = useResumeStore();
 
   const handleCopyResume = useCallback(() => {
     if (!activeResumeId) return;
@@ -102,14 +109,16 @@ const PreviewDock = ({
             <DockIcon>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div
+                  <button
+                    type="button"
+                    aria-label={t("switchTemplate")}
                     className={cn(
-                      "flex cursor-pointer h-7 w-7 items-center justify-center rounded-lg",
+                      "flex h-7 w-7 items-center justify-center rounded-lg",
                       "hover:bg-gray-100/50 dark:hover:bg-neutral-800/50"
                     )}
                   >
                     <TemplateSheet />
-                  </div>
+                  </button>
                 </TooltipTrigger>
                 <TooltipContent side="left" sideOffset={10}>
                   <p>{t("switchTemplate")}</p>
@@ -119,9 +128,15 @@ const PreviewDock = ({
             <DockIcon>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div
+                  <button
+                    type="button"
+                    aria-label={
+                      isChecking
+                        ? t("grammarCheck.checking")
+                        : t("grammarCheck.idle")
+                    }
                     className={cn(
-                      "flex cursor-pointer h-7 w-7 items-center justify-center rounded-lg",
+                      "flex h-7 w-7 items-center justify-center rounded-lg",
                       "hover:bg-gray-100/50 dark:hover:bg-neutral-800/50",
                       "transition-all duration-200",
                       isChecking && "animate-pulse"
@@ -131,7 +146,7 @@ const PreviewDock = ({
                     <SpellCheck2
                       className={cn("h-4 w-4", isChecking && "animate-spin")}
                     />
-                  </div>
+                  </button>
                 </TooltipTrigger>
                 <TooltipContent side="left" sideOffset={10}>
                   <p>
@@ -145,15 +160,17 @@ const PreviewDock = ({
             <DockIcon>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div
+                  <button
+                    type="button"
+                    aria-label={t("copyResume.tooltip")}
                     className={cn(
-                      "flex cursor-pointer h-7 w-7 items-center justify-center rounded-lg",
+                      "flex h-7 w-7 items-center justify-center rounded-lg",
                       "hover:bg-gray-100/50 dark:hover:bg-neutral-800/50"
                     )}
                     onClick={handleCopyResume}
                   >
                     <Copy className="h-4 w-4" />
-                  </div>
+                  </button>
                 </TooltipTrigger>
                 <TooltipContent side="left" sideOffset={10}>
                   <p>{t("copyResume.tooltip")}</p>
@@ -165,6 +182,12 @@ const PreviewDock = ({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
+                    type="button"
+                    aria-label={
+                      sidePanelCollapsed
+                        ? t("sidePanel.expand")
+                        : t("sidePanel.collapse")
+                    }
                     onClick={toggleSidePanel}
                     className={cn(
                       "flex h-[30px] w-[30px] items-center justify-center rounded-sm transition-all",
@@ -194,6 +217,12 @@ const PreviewDock = ({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
+                    type="button"
+                    aria-label={
+                      editPanelCollapsed
+                        ? t("editPanel.expand")
+                        : t("editPanel.collapse")
+                    }
                     onClick={toggleEditPanel}
                     className={cn(
                       "flex h-[30px] w-[30px] items-center justify-center rounded-sm transition-all",
@@ -221,15 +250,17 @@ const PreviewDock = ({
             <DockIcon>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div
+                  <button
+                    type="button"
+                    aria-label={t("backToDashboard")}
                     className={cn(
-                      "flex cursor-pointer h-7 w-7 items-center justify-center rounded-lg",
+                      "flex h-7 w-7 items-center justify-center rounded-lg",
                       "hover:bg-gray-100/50 dark:hover:bg-neutral-800/50"
                     )}
                     onClick={() => navigate("/app/dashboard")}
                   >
                     <Home className="h-4 w-4" />
-                  </div>
+                  </button>
                 </TooltipTrigger>
                 <TooltipContent side="left" sideOffset={10}>
                   <p>{t("backToDashboard")}</p>

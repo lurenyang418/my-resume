@@ -1,6 +1,7 @@
 import { Pencil } from "lucide-react";
 import { motion } from "framer-motion";
 import { useResumeStore } from "@/store/useResumeStore";
+import { useTranslations } from "@/i18n";
 import { cn } from "@/lib/utils";
 import BasicPanel from "./basic/BasicPanel";
 import EducationPanel from "./education/EducationPanel";
@@ -17,6 +18,7 @@ import {
 
 export function EditPanel() {
   const { activeResume, updateMenuSections } = useResumeStore();
+  const t = useTranslations("workbench.editPanel");
   if (!activeResume) return null;
   const { activeSection = "", menuSections = [] } = activeResume || {};
 
@@ -99,7 +101,7 @@ export function EditPanel() {
                       <Pencil size={16} className="text-primary" />
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>点击文字部分即可聚焦编辑</p>
+                      <p>{t("renameHint")}</p>
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>

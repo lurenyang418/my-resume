@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useTranslations } from "@/i18n";
 import { AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
@@ -19,11 +20,25 @@ interface EditorHeaderProps {
 }
 
 export function EditorHeader({ isMobile: _isMobile }: EditorHeaderProps) {
-  const { activeResume, updateResumeTitle } =
-    useResumeStore();
-  const { errors, selectError } = useGrammarCheck();
+  const { activeResume, activeResumeId, updateResumeTitle } = useResumeStore();
+  const { errors, errorResumeId, selectError } = useGrammarCheck();
   const navigate = useNavigate();
   const t = useTranslations();
+  const grammarT = useTranslations("previewDock.grammarCheck");
+  const visibleErrors = errorResumeId === activeResumeId ? errors : [];
+  const [titleDraft, setTitleDraft] = useState(activeResume?.title ?? "");
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+
+  useEffect(() => {
+    setIsEditingTitle(false);
+    setTitleDraft(activeResume?.title ?? "");
+  }, [activeResumeId]);
+
+  useEffect(() => {
+    if (!isEditingTitle) {
+      setTitleDraft(activeResume?.title ?? "");
+    }
+  }, [activeResume?.title, isEditingTitle]);
 
   return (
     <motion.header
@@ -47,21 +62,33 @@ export function EditorHeader({ isMobile: _isMobile }: EditorHeaderProps) {
         </div>
 
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
-          {errors.length > 0 && (
+          {visibleErrors.length > 0 && (
             <HoverCard>
               <HoverCardTrigger asChild>
-                <div className="flex items-center space-x-1 cursor-pointer">
+                <button
+                  type="button"
+                  aria-label={grammarT("found").replace(
+                    "{count}",
+                    String(visibleErrors.length)
+                  )}
+                  className="flex items-center space-x-1 cursor-pointer"
+                >
                   <AlertCircle className="w-4 h-4 text-red-500" />
                   <span className="hidden text-sm text-red-500 sm:inline">
-                    发现 {errors.length} 个问题
+                    {grammarT("found").replace(
+                      "{count}",
+                      String(visibleErrors.length)
+                    )}
                   </span>
-                </div>
+                </button>
               </HoverCardTrigger>
               <HoverCardContent className="w-80">
                 <div className="space-y-2">
-                  <h4 className="text-sm font-medium">语法检查结果</h4>
+                  <h4 className="text-sm font-medium">
+                    {grammarT("resultsTitle")}
+                  </h4>
                   <div className="space-y-1">
-                    {errors.map((error, index) => (
+                    {visibleErrors.map((error, index) => (
                       <div key={index} className="text-sm space-y-1">
                         <div className="flex items-start gap-2">
                           <AlertCircle className="w-4 h-4 mt-0.5 text-red-500 shrink-0" />
@@ -74,13 +101,13 @@ export function EditorHeader({ isMobile: _isMobile }: EditorHeaderProps) {
                                 className="h-6 px-2 text-xs"
                                 onClick={() => selectError(index)}
                               >
-                                定位
+                                  {grammarT("locate")}
                               </Button>
                             </div>
                             {error.suggestions.length > 0 && (
                               <div className="mt-1">
                                 <p className="text-xs text-muted-foreground font-medium">
-                                  建议修改：
+                                  {grammarT("suggestions")}
                                 </p>
                                 {error.suggestions.map((suggestion, i) => (
                                   <p
@@ -102,12 +129,15 @@ export function EditorHeader({ isMobile: _isMobile }: EditorHeaderProps) {
             </HoverCard>
           )}
           <Input
-            defaultValue={activeResume?.title || ""}
+            value={titleDraft}
+            onChange={(e) => setTitleDraft(e.target.value)}
+            onFocus={() => setIsEditingTitle(true)}
             onBlur={(e) => {
-              updateResumeTitle(e.target.value || "未命名简历");
+              updateResumeTitle(e.target.value || t("dashboard.resumes.untitled"));
+              setIsEditingTitle(false);
             }}
             className="hidden w-40 text-sm lg:block xl:w-60"
-            placeholder="简历名称"
+            placeholder={t("dashboard.resumes.untitled")}
           />
 
           <ThemeToggle></ThemeToggle>

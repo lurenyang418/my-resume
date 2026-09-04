@@ -240,6 +240,14 @@ const BasicPanel: React.FC = () => {
 
   const renderBasicField = (field: BasicFieldType) => {
     const selectedIcon = basic?.icons?.[field.key] || "User";
+    const translationKey = `basicFields.${field.key}`;
+    const translatedLabel = t(translationKey);
+    const fieldLabel =
+      translatedLabel === translationKey
+        ? field.label || field.key
+        : translatedLabel;
+    const rawValue = basic?.[field.key];
+    const fieldValue = typeof rawValue === "string" ? rawValue : "";
 
     return (
       <Reorder.Item
@@ -288,19 +296,19 @@ const BasicPanel: React.FC = () => {
               />
             )}
             <div className=" w-[80px] ml-[4px] text-sm font-medium text-neutral-700 dark:text-neutral-200">
-              {t(`basicFields.${field.key}`)}
+              {fieldLabel}
             </div>
             <div className="flex-1">
               <Field
                 label=""
-                value={(basic?.[field.key] as string) ?? ""}
+                value={fieldValue}
                 onChange={(value) =>
                   updateBasicInfo({
                     ...basic,
                     [field.key]: value,
                   })
                 }
-                placeholder={`请输入${field.label}`}
+                placeholder={`${t("placeholders.fieldPrefix")}${fieldLabel}`}
                 type={field.type}
               />
             </div>
@@ -453,9 +461,11 @@ const BasicPanel: React.FC = () => {
 
                     <div className="mt-4">
                       <div className="flex flex-col gap-2 sm:ml-3 sm:flex-row sm:items-center">
-                        <div className="sm:w-[110px]">Access Token</div>
+                        <div className="sm:w-[110px]">
+                          {t("github.accessToken")}
+                        </div>
                         <Input
-                          placeholder="请输入github access token"
+                          placeholder={t("github.tokenPlaceholder")}
                           className="flex-1"
                           type="password"
                           value={githubToken}
@@ -463,10 +473,12 @@ const BasicPanel: React.FC = () => {
                         />
                       </div>
                       <div className="mt-4 flex flex-col gap-2 sm:ml-3 sm:flex-row sm:items-center">
-                        <div className="sm:w-[110px]">UseName</div>
+                        <div className="sm:w-[110px]">
+                          {t("github.username")}
+                        </div>
                         <Input
                           className="flex-1"
-                          placeholder="请输入github username"
+                          placeholder={t("github.usernamePlaceholder")}
                           value={basic?.githubUseName}
                           onChange={(e) =>
                             updateBasicInfo({

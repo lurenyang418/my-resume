@@ -23,6 +23,12 @@ const PdfExport = () => {
   const t = useTranslations("pdfExport");
   const printFrameRef = useRef<HTMLIFrameElement>(null);
 
+  const getSafeFileName = (value: string | undefined) =>
+    (value || "resume")
+      .trim()
+      .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "-")
+      .slice(0, 80) || "resume";
+
   const handleJsonExport = () => {
     try {
       setIsExportingJson(true);
@@ -35,8 +41,10 @@ const PdfExport = () => {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${title}.json`;
+      link.download = `${getSafeFileName(title)}.json`;
+      document.body.appendChild(link);
       link.click();
+      link.remove();
 
       window.URL.revokeObjectURL(url);
       toast.success(t("toast.jsonSuccess"));
@@ -66,8 +74,6 @@ const PdfExport = () => {
       return;
     }
 
-    console.log("Found content:", actualContent);
-
     const iframeWindow = printFrameRef.current.contentWindow;
     if (!iframeWindow) {
       console.error("IFrame window not found");
@@ -84,7 +90,7 @@ const PdfExport = () => {
             <style>
               @font-face {
                 font-family: "MiSans VF";
-                src: url("/fonts/MiSans-VF.ttf") format("woff2");
+                src: url("/fonts/MiSans-VF.ttf") format("truetype");
                 font-weight: normal;
                 font-style: normal;
                 font-display: swap;
@@ -135,6 +141,12 @@ const PdfExport = () => {
                 display: none;
               }
 
+              #print-content .grammar-error {
+                border: 0 !important;
+                background: transparent !important;
+                animation: none !important;
+              }
+
               ${Array.from(document.styleSheets)
                 .map((sheet) => {
                   try {
@@ -160,14 +172,29 @@ const PdfExport = () => {
       iframeWindow.document.write(htmlContent);
       iframeWindow.document.close();
 
-      setTimeout(() => {
+      const imageReady = Array.from(iframeWindow.document.images).map(
+        (image) => {
+          if (image.complete) {
+            return typeof image.decode === "function"
+              ? image.decode().catch(() => undefined)
+              : Promise.resolve();
+          }
+          return new Promise<void>((resolve) => {
+            image.addEventListener("load", () => resolve(), { once: true });
+            image.addEventListener("error", () => resolve(), { once: true });
+          });
+        }
+      );
+      const fontReady = iframeWindow.document.fonts?.ready ?? Promise.resolve();
+
+      Promise.all([fontReady, ...imageReady]).then(() => {
         try {
           iframeWindow.focus();
           iframeWindow.print();
         } catch (error) {
-          console.error("Error  print:", error);
+          console.error("Error printing resume:", error);
         }
-      }, 1000);
+      });
     } catch (error) {
       console.error("Error setting up print:", error);
     }

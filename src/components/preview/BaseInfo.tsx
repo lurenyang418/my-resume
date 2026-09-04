@@ -61,17 +61,22 @@ const BaseInfo = ({
       )
       .map((field) => ({
         key: field.key,
-        value:
-          field.key === "birthDate" && basic[field.key]
-            ? new Date(basic[field.key] as string).toLocaleDateString(locale)
-            : (basic[field.key] as string),
+        value: (() => {
+          const rawValue = basic[field.key];
+          if (typeof rawValue !== "string") return "";
+          if (field.key !== "birthDate" || !rawValue) return rawValue;
+          const date = new Date(rawValue);
+          return Number.isNaN(date.getTime())
+            ? rawValue
+            : date.toLocaleDateString(locale);
+        })(),
         icon: basic.icons?.[field.key] || "User",
         label: field.label,
         visible: field.visible,
         custom: field.custom,
       }))
       .filter((item) => Boolean(item.value));
-  }, [basic]);
+  }, [basic, locale]);
 
   const allFields = [
     ...getOrderedFields,
@@ -246,7 +251,16 @@ const BaseInfo = ({
           ) : (
             <div className="flex items-center gap-2 overflow-hidden">
               {!item.custom && (
-                <span>{t(`basicPanel.basicFields.${item.key}`)}:</span>
+                <span>
+                  {(() => {
+                    const translationKey = `basicPanel.basicFields.${item.key}`;
+                    const translatedLabel = t(translationKey);
+                    return translatedLabel === translationKey
+                      ? item.label || item.key
+                      : translatedLabel;
+                  })()}
+                  :
+                </span>
               )}
               {item.custom && <span>{item.label}:</span>}
               <span className="truncate" suppressHydrationWarning>

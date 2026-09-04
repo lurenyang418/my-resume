@@ -21,7 +21,7 @@ import {
   initialResumeStateEn,
 } from "@/config/initialResumeData";
 import { generateUUID } from "@/utils/uuid";
-import { sanitizeResumeData } from "@/lib/resumeData";
+import { isResumeData, sanitizeResumeData } from "@/lib/resumeData";
 
 function getLocale() {
   if (typeof document === "undefined") return "zh";
@@ -76,6 +76,25 @@ interface ResumeStore {
 
 const syncTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const syncChains = new Map<string, Promise<void>>();
+
+function sanitizePersistedResumes(value: unknown): Record<string, ResumeData> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    if (value !== undefined && value !== null) {
+      console.warn("[resume-storage] Ignoring malformed resumes collection");
+    }
+    return {};
+  }
+
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([id, resume]) => {
+      if (!isResumeData(resume)) {
+        console.warn("[resume-storage] Dropping invalid resume", id);
+        return [];
+      }
+      return [[id, sanitizeResumeData(resume)]];
+    })
+  );
+}
 
 const writeResumeToFile = async (resumeData: ResumeData) => {
   try {
@@ -218,16 +237,21 @@ export const useResumeStore = create(
         syncResumeToFile(updatedResume);
       },
 
-      // 从文件更新，直接更新resumes
+      // File sync is a read path. Deliberately do not write the same snapshot
+      // back, otherwise startup sync can create a read-write loop.
       updateResumeFromFile: (resume) => {
+        if (!isResumeData(resume)) return;
         const safeResume = sanitizeResumeData(resume);
         set((state) => ({
           resumes: {
             ...state.resumes,
             [safeResume.id]: safeResume,
           },
+          activeResume:
+            state.activeResumeId === safeResume.id
+              ? safeResume
+              : state.activeResume,
         }));
-        syncResumeToFile(safeResume);
       },
 
       updateResumeTitle: (title) => {
@@ -243,10 +267,11 @@ export const useResumeStore = create(
 
         set((state) => {
           const { [resumeId]: _unused, ...rest } = state.resumes;
+          const isActive = state.activeResumeId === resumeId;
           return {
             resumes: rest,
-            activeResumeId: null,
-            activeResume: null,
+            activeResumeId: isActive ? null : state.activeResumeId,
+            activeResume: isActive ? null : state.activeResume,
           };
         });
 
@@ -470,13 +495,14 @@ export const useResumeStore = create(
       addCustomData: (sectionId) => {
         const { activeResumeId } = get();
         if (activeResumeId) {
+          const locale = getLocale();
           const currentResume = get().resumes[activeResumeId];
           const updatedCustomData = {
             ...currentResume.customData,
             [sectionId]: [
               {
                 id: generateUUID(),
-                title: "未命名模块",
+                title: locale === "en" ? "Untitled section" : "未命名模块",
                 subtitle: "",
                 dateRange: "",
                 description: "",
@@ -512,6 +538,7 @@ export const useResumeStore = create(
       addCustomItem: (sectionId) => {
         const { activeResumeId } = get();
         if (activeResumeId) {
+          const locale = getLocale();
           const currentResume = get().resumes[activeResumeId];
           const updatedCustomData = {
             ...currentResume.customData,
@@ -519,7 +546,7 @@ export const useResumeStore = create(
               ...(currentResume.customData[sectionId] || []),
               {
                 id: generateUUID(),
-                title: "未命名模块",
+                title: locale === "en" ? "Untitled section" : "未命名模块",
                 subtitle: "",
                 dateRange: "",
                 description: "",
@@ -609,6 +636,9 @@ export const useResumeStore = create(
         get().updateResume(activeResumeId, updatedResume);
       },
       addResume: (resume: ResumeData) => {
+        if (!isResumeData(resume)) {
+          throw new Error("Invalid resume data");
+        }
         const safeResume = sanitizeResumeData(resume);
         set((state) => ({
           resumes: {
@@ -628,30 +658,29 @@ export const useResumeStore = create(
       version: 2,
       migrate: (persistedState) => {
         const state = persistedState as ResumeStore;
+        if (state.activeResume && !isResumeData(state.activeResume)) {
+          console.warn("[resume-storage] Dropping invalid active resume");
+        }
         return {
           ...state,
-          resumes: Object.fromEntries(
-            Object.entries(state.resumes ?? {}).map(([id, resume]) => [
-              id,
-              sanitizeResumeData(resume),
-            ])
-          ),
-          activeResume: state.activeResume
-            ? sanitizeResumeData(state.activeResume)
-            : null,
+          resumes: sanitizePersistedResumes(state.resumes),
+          activeResume:
+            state.activeResume && isResumeData(state.activeResume)
+              ? sanitizeResumeData(state.activeResume)
+              : null,
         };
       },
       onRehydrateStorage: () => (state) => {
         if (state) {
-          state.resumes = Object.fromEntries(
-            Object.entries(state.resumes).map(([id, resume]) => [
-              id,
-              sanitizeResumeData(resume),
-            ])
-          );
+          state.resumes = sanitizePersistedResumes(state.resumes);
         }
-        if (state && state.activeResumeId && state.resumes[state.activeResumeId]) {
-          state.activeResume = state.resumes[state.activeResumeId];
+        if (state) {
+          if (state.activeResumeId && state.resumes[state.activeResumeId]) {
+            state.activeResume = state.resumes[state.activeResumeId];
+          } else {
+            state.activeResumeId = null;
+            state.activeResume = null;
+          }
         }
       },
     }

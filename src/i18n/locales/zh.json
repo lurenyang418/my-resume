@@ -159,7 +159,11 @@
       "sync": {
         "title": "同步目录",
         "description": "选择一个文件夹来同步和备份您的简历。",
-        "select": "选择文件夹"
+        "select": "选择文件夹",
+        "saving": "正在保存…",
+        "permissionRequired": "需要授权",
+        "permissionDenied": "目录授权失败，请重新选择目录",
+        "error": "目录同步失败，请重试"
       },
       "ai": {
         "title": "AI 配置",
@@ -213,6 +217,9 @@
     }
   },
   "workbench": {
+    "editPanel": {
+      "renameHint": "点击文字部分即可聚焦编辑"
+    },
     "sidePanel": {
       "layout": {
         "title": "布局",
@@ -278,6 +285,21 @@
       "layoutCenter": "居中",
       "layoutRight": "居右",
       "avatar": "头像",
+      "actions": {
+        "configurePhoto": "配置头像",
+        "showPhoto": "显示头像",
+        "hidePhoto": "隐藏头像",
+        "selectedPhoto": "已选择的头像"
+      },
+      "placeholders": {
+        "fieldPrefix": "请输入"
+      },
+      "github": {
+        "accessToken": "访问令牌",
+        "tokenPlaceholder": "请输入 GitHub access token",
+        "username": "用户名",
+        "usernamePlaceholder": "请输入 GitHub 用户名"
+      },
       "customFields": {
         "placeholders": {
           "label": "标签",
@@ -402,6 +424,24 @@
         "major": "请输入专业名称",
         "date": "请输入就读时间范围"
       }
+    },
+    "customPanel": {
+      "addButton": "添加"
+    },
+    "customItem": {
+      "labels": {
+        "title": "标题",
+        "subtitle": "副标题",
+        "dateRange": "时间范围",
+        "description": "详细描述"
+      },
+      "placeholders": {
+        "title": "标题",
+        "subtitle": "副标题",
+        "dateRange": "例如：2023.01 - 2024.01",
+        "description": "请输入详细描述..."
+      },
+      "untitled": "未命名模块"
     },
     "educationItem": {
       "labels": {
@@ -597,12 +637,23 @@
   },
   "previewDock": {
     "switchTemplate": "切换模版",
+    "pageBreak": {
+      "end": "第{page}页结束"
+    },
     "grammarCheck": {
       "idle": "AI语法纠错",
       "checking": "检查中...",
+      "found": "发现 {count} 个问题",
+      "resultsTitle": "语法检查结果",
+      "locate": "定位",
+      "suggestions": "建议修改：",
       "configurePrompt": "请先配置 ApiKey 和 模型Id",
       "configureButton": "去配置",
       "errorToast": "语法检查失败，请重试"
+    },
+    "github": {
+      "contributions": "次贡献",
+      "loadError": "GitHub 贡献数据加载失败"
     },
     "sidePanel": {
       "expand": "展开侧边栏",

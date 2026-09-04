@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Folder } from "lucide-react";
 import { useTranslations } from "@/i18n";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import {
   Card,
   CardContent,
@@ -12,6 +13,7 @@ import {
 import {
   getFileHandle,
   getConfig,
+  queryPermission,
   storeFileHandle,
   storeConfig,
   verifyPermission,
@@ -22,7 +24,10 @@ import { useResumeStore } from "@/store/useResumeStore";
 const SettingsPage = () => {
   const [directoryHandle, setDirectoryHandle] =
     useState<FileSystemDirectoryHandle | null>(null);
+  const [savedHandle, setSavedHandle] =
+    useState<FileSystemDirectoryHandle | null>(null);
   const [folderPath, setFolderPath] = useState<string>("");
+  const [isSaving, setIsSaving] = useState(false);
   const t = useTranslations();
 
   useEffect(() => {
@@ -32,11 +37,11 @@ const SettingsPage = () => {
         const path = await getConfig("syncDirectoryPath");
 
         if (handle && path) {
-          const hasPermission = await verifyPermission(handle);
-          if (hasPermission) {
-            setDirectoryHandle(handle as FileSystemDirectoryHandle);
-            setFolderPath(path);
-          }
+          const directory = handle as FileSystemDirectoryHandle;
+          const hasPermission = await queryPermission(directory);
+          setSavedHandle(directory);
+          setFolderPath(path);
+          setDirectoryHandle(hasPermission ? directory : null);
         }
       } catch (error) {
         console.error("Error loading saved config:", error);
@@ -47,6 +52,7 @@ const SettingsPage = () => {
   }, []);
 
   const handleSelectDirectory = async () => {
+    setIsSaving(true);
     try {
       if (!("showDirectoryPicker" in window)) {
         alert(
@@ -55,7 +61,19 @@ const SettingsPage = () => {
         return;
       }
 
-      const handle = await window.showDirectoryPicker({ mode: "readwrite" });
+      let handle: FileSystemDirectoryHandle | null = null;
+      if (savedHandle && !directoryHandle) {
+        try {
+          if (await verifyPermission(savedHandle)) {
+            handle = savedHandle;
+          }
+        } catch {
+          // Stale handles should fall through to a fresh directory picker.
+        }
+      }
+      if (!handle) {
+        handle = await window.showDirectoryPicker({ mode: "readwrite" });
+      }
       const hasPermission = await verifyPermission(handle);
       if (hasPermission) {
         const path = handle.name;
@@ -65,11 +83,19 @@ const SettingsPage = () => {
         );
         await storeFileHandle("syncDirectory", handle);
         await storeConfig("syncDirectoryPath", path);
+        setSavedHandle(handle);
         setDirectoryHandle(handle);
         setFolderPath(path);
+      } else {
+        toast.error(t("dashboard.settings.sync.permissionDenied"));
       }
     } catch (error) {
       console.error("Error selecting directory:", error);
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        toast.error(t("dashboard.settings.sync.error"));
+      }
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -96,10 +122,15 @@ const SettingsPage = () => {
         <CardContent className="space-y-4 px-4 pb-6 pt-4 sm:px-8 sm:pb-8 sm:pt-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="flex-1 relative">
-              {directoryHandle ? (
+              {folderPath ? (
                 <div className="h-11 px-3 flex items-center gap-2 bg-gray-50 dark:bg-gray-900 border rounded-md">
                   <Folder className="h-4 w-4 text-emerald-500" />
                   <span className="truncate">{folderPath}</span>
+                  {!directoryHandle && (
+                    <span className="ml-auto shrink-0 text-xs text-amber-600 dark:text-amber-400">
+                      {t("dashboard.settings.sync.permissionRequired")}
+                    </span>
+                  )}
                 </div>
               ) : (
                 <div className="h-11 px-3 flex items-center text-gray-500 bg-gray-50 dark:bg-gray-900 border rounded-md">
@@ -110,9 +141,12 @@ const SettingsPage = () => {
             <Button
               onClick={handleSelectDirectory}
               variant="default"
+              disabled={isSaving}
               className="h-11 w-full sm:w-auto sm:min-w-[120px]"
             >
-              {t("dashboard.settings.sync.select")}
+              {isSaving
+                ? t("dashboard.settings.sync.saving")
+                : t("dashboard.settings.sync.select")}
             </Button>
           </div>
         </CardContent>

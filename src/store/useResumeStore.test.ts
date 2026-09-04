@@ -92,4 +92,23 @@ describe("resume file synchronization", () => {
     await vi.runAllTimersAsync();
     expect(removeEntry).toHaveBeenCalledWith(`${id}.json`);
   });
+
+  it("keeps the active resume when deleting another resume", () => {
+    const firstId = useResumeStore.getState().createResume(null);
+    const secondId = useResumeStore.getState().createResume(null);
+
+    useResumeStore.getState().deleteResume(
+      useResumeStore.getState().resumes[firstId]
+    );
+
+    expect(useResumeStore.getState().activeResumeId).toBe(secondId);
+    expect(useResumeStore.getState().activeResume?.id).toBe(secondId);
+  });
+
+  it("rejects invalid resumes at the store boundary", () => {
+    expect(() => useResumeStore.getState().addResume({} as never)).toThrow(
+      "Invalid resume data"
+    );
+    expect(useResumeStore.getState().resumes).toEqual({});
+  });
 });

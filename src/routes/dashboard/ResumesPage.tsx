@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils";
 import {
   getConfig,
   getFileHandle,
-  verifyPermission,
+  queryPermission,
 } from "@/utils/fileSystem";
 import { useResumeStore } from "@/store/useResumeStore";
 import { initialResumeState } from "@/config/initialResumeData";
 import { generateUUID } from "@/utils/uuid";
 import { isResumeData, sanitizeResumeData } from "@/lib/resumeData";
+
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 
 const ResumesList = () => {
   return <ResumeWorkbench />;
@@ -47,7 +49,7 @@ const ResumeWorkbench = () => {
         const handle = await getFileHandle("syncDirectory");
         if (!handle) return;
 
-        const hasPermission = await verifyPermission(handle);
+        const hasPermission = await queryPermission(handle);
         if (!hasPermission) return;
 
         const dirHandle = handle as FileSystemDirectoryHandle;
@@ -118,6 +120,10 @@ const ResumeWorkbench = () => {
       if (!file) return;
 
       try {
+        if (file.size > MAX_IMPORT_BYTES) {
+          throw new Error("Resume file is too large");
+        }
+
         const content = await file.text();
         const config: unknown = JSON.parse(content);
 
@@ -125,9 +131,39 @@ const ResumeWorkbench = () => {
           throw new Error("Invalid resume file");
         }
 
+        const importedConfig = config as Record<string, unknown>;
+        const baseResume = structuredClone(initialResumeState);
+        const importedBasic =
+          importedConfig.basic &&
+          typeof importedConfig.basic === "object" &&
+          !Array.isArray(importedConfig.basic)
+            ? (importedConfig.basic as Record<string, unknown>)
+            : {};
+        const importedPhotoConfig =
+          importedBasic.photoConfig &&
+          typeof importedBasic.photoConfig === "object" &&
+          !Array.isArray(importedBasic.photoConfig)
+            ? importedBasic.photoConfig
+            : {};
         const newResume = {
-          ...initialResumeState,
-          ...config,
+          ...baseResume,
+          ...importedConfig,
+          basic: {
+            ...baseResume.basic,
+            ...importedBasic,
+            photoConfig: {
+              ...baseResume.basic.photoConfig,
+              ...importedPhotoConfig,
+            },
+          },
+          globalSettings: {
+            ...baseResume.globalSettings,
+            ...(importedConfig.globalSettings &&
+            typeof importedConfig.globalSettings === "object" &&
+            !Array.isArray(importedConfig.globalSettings)
+              ? importedConfig.globalSettings
+              : {}),
+          },
           id: generateUUID(),
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
